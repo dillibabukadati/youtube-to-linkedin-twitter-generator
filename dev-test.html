@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extension Development Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .video-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .main-video {
+            flex: 2;
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .sidebar {
+            flex: 1;
+            /* background: #f9f9f9; */
+            /* padding: 20px; */
+            /* border-radius: 8px; */
+        }
+
+        .video-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .channel-name {
+            color: #666;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Extension Development Test Page</h1>
+    <p>This page simulates YouTube for testing your content script with HMR.</p>
+
+    <div class="video-container">
+        <div class="main-video">
+            <h2 class="video-title">Test Video Title - This is a sample video for development</h2>
+            <p class="channel-name">by Test Channel</p>
+            <p>This is a mock video player area. Your extension should inject the social post generator here.</p>
+        </div>
+
+        <div class="sidebar" id="secondary">
+            <h3>Recommended Videos</h3>
+            <p>Your extension panel should appear here in the sidebar.</p>
+        </div>
+    </div>
+
+    <script>
+        // Simulate YouTube navigation events
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                window.dispatchEvent(new CustomEvent('yt-navigate-finish'));
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>

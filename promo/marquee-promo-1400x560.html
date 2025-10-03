@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marquee Promo Tile - 1400x560</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .promo-container {
+            width: 1400px;
+            height: 560px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 30px 90px rgba(102, 126, 234, 0.4);
+        }
+
+        .background-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.08;
+            background-image:
+                radial-gradient(circle at 20% 50%, white 3px, transparent 3px),
+                radial-gradient(circle at 80% 80%, white 3px, transparent 3px),
+                radial-gradient(circle at 40% 20%, white 2px, transparent 2px);
+            background-size: 80px 80px, 120px 120px, 60px 60px;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 60px 80px;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            color: white;
+        }
+
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand {
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.2;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .headline {
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 1.1;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: -1px;
+        }
+
+        .subheadline {
+            font-size: 22px;
+            font-weight: 500;
+            line-height: 1.5;
+            opacity: 0.95;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .right-section {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            align-items: flex-end;
+        }
+
+        .mockup {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            padding: 32px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .mockup-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .mockup-icon {
+            font-size: 32px;
+        }
+
+        .mockup-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .mockup-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .mockup-row {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mockup-text {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .mockup-badge {
+            background: rgba(255, 215, 0, 0.9);
+            color: #667eea;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            width: 100%;
+        }
+
+        .stat-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .platforms-footer {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .platform-badge {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #667eea;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .accent-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .circle-1 {
+            width: 400px;
+            height: 400px;
+            top: -150px;
+            right: 100px;
+        }
+
+        .circle-2 {
+            width: 300px;
+            height: 300px;
+            bottom: -100px;
+            left: -80px;
+        }
+
+        .circle-3 {
+            width: 200px;
+            height: 200px;
+            top: 50%;
+            left: 45%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="promo-container">
+        <div class="accent-circle circle-1"></div>
+        <div class="accent-circle circle-2"></div>
+        <div class="accent-circle circle-3"></div>
+        <div class="background-pattern"></div>
+
+        <div class="content">
+            <div class="left-section">
+                <div class="logo-section">
+                    <div class="icon">🚀</div>
+                    <div class="brand">YouTube to Social Posts</div>
+                </div>
+
+                <div>
+                    <h1 class="headline">Transform Videos into Viral Social Posts</h1>
+                    <p class="subheadline">Instantly convert any YouTube video into engaging LinkedIn posts and Twitter
+                        threads with AI-powered content generation</p>
+                </div>
+
+                <div class="features">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <span>AI-Powered Content Generation</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎨</div>
+                        <span>6 Writing Styles & Multiple Formats</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">⚡</div>
+                        <span>One-Click Copy & Paste</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">⚙️</div>
+                        <span>Custom Instructions & Fine-Tuning</span>
+                    </div>
+                </div>
+
+                <div class="platforms-footer">
+                    <div class="platform-badge">
+                        <span>💼</span> LinkedIn
+                    </div>
+                    <div class="platform-badge">
+                        <span>🐦</span> Twitter
+                    </div>
+                    <div class="ai-badge">✨ AI-Powered</div>
+                </div>
+            </div>
+
+            <div class="right-section">
+                <div class="mockup">
+                    <div class="mockup-header">
+                        <span class="mockup-icon">📝</span>
+                        <span class="mockup-title">Generate Social Post</span>
+                    </div>
+                    <div class="mockup-content">
+                        <div class="mockup-row">
+                            <span class="mockup-text">Platform</span>
+                            <span class="mockup-badge">LinkedIn</span>
+                        </div>
+                        <div class="mockup-row">
+                            <span class="mockup-text">Style</span>
+                            <span class="mockup-badge">Professional</span>
+                        </div>
+                        <div class="mockup-row">
+                            <span class="mockup-text">Length</span>
+                            <span class="mockup-badge">Medium</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value">2</div>
+                        <div class="stat-label">Platforms</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">6</div>
+                        <div class="stat-label">Styles</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">AI</div>
+                        <div class="stat-label">Powered</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Instructions for capturing the image
+        console.log('To capture this as an image:');
+        console.log('1. Open this file in a browser');
+        console.log('2. Take a screenshot of the promo tile');
+        console.log('3. Or use browser dev tools to set viewport to 1400x560 and screenshot the element');
+        console.log('4. Alternatively, use a tool like html2canvas or Puppeteer to programmatically capture');
+    </script>
+</body>
+
+</html>

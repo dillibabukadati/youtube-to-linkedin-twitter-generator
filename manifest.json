@@ -1,0 +1,53 @@
+{
+    "manifest_version": 3,
+    "name": "YouTube to LinkedIn & Twitter Post Generator",
+    "description": "Instantly turn any YouTube video into a LinkedIn post or tweet in one click.",
+    "version": "1.0.0",
+    "permissions": [
+        "storage"
+    ],
+    "host_permissions": [
+        "https://www.youtube.com/*",
+        "https://youtu.be/*",
+        "https://notegpt.io/*",
+        "http://localhost/*"
+    ],
+    "background": {
+        "service_worker": "src/pages/Background/index.js",
+        "type": "module"
+    },
+    "action": {
+        "default_popup": "src/pages/Popup/index.html",
+        "default_icon": "icon-34.png",
+        "default_title": "Social Post Generator"
+    },
+    "icons": {
+        "128": "icon-128.png"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "https://www.youtube.com/*",
+                "https://youtu.be/*",
+                "http://localhost/*"
+            ],
+            "js": [
+                "src/pages/Content/index.jsx"
+            ],
+            "run_at": "document_end"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "icon-128.png",
+                "icon-34.png"
+            ],
+            "matches": [
+                "https://www.youtube.com/*",
+                "https://youtu.be/*",
+                "http://localhost/*"
+            ]
+        }
+    ]
+}

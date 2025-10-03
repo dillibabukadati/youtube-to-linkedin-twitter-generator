@@ -1,0 +1,58 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2563eb;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="eyeGradient" cx="50%" cy="50%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f0f0f0;stop-opacity:1" />
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded background -->
+  <rect width="128" height="128" rx="24" fill="url(#bgGradient)"/>
+
+  <!-- Owl body -->
+  <ellipse cx="64" cy="70" rx="35" ry="42" fill="#8B4513" opacity="0.9"/>
+
+  <!-- Owl head -->
+  <circle cx="64" cy="50" r="32" fill="#A0522D"/>
+
+  <!-- Ear tufts -->
+  <ellipse cx="44" cy="25" rx="8" ry="16" fill="#8B4513" transform="rotate(-20 44 25)"/>
+  <ellipse cx="84" cy="25" rx="8" ry="16" fill="#8B4513" transform="rotate(20 84 25)"/>
+
+  <!-- Eye whites (large staring eyes) -->
+  <circle cx="52" cy="48" r="14" fill="url(#eyeGradient)"/>
+  <circle cx="76" cy="48" r="14" fill="url(#eyeGradient)"/>
+
+  <!-- Eye outlines -->
+  <circle cx="52" cy="48" r="14" fill="none" stroke="#654321" stroke-width="1.5"/>
+  <circle cx="76" cy="48" r="14" fill="none" stroke="#654321" stroke-width="1.5"/>
+
+  <!-- Pupils (intense stare) -->
+  <circle cx="52" cy="48" r="8" fill="#1a1a1a"/>
+  <circle cx="76" cy="48" r="8" fill="#1a1a1a"/>
+
+  <!-- Eye highlights (makes them look more alive) -->
+  <circle cx="54" cy="45" r="3" fill="white" opacity="0.9"/>
+  <circle cx="78" cy="45" r="3" fill="white" opacity="0.9"/>
+
+  <!-- Beak -->
+  <path d="M 64 58 L 58 68 L 64 66 L 70 68 Z" fill="#FFA500"/>
+
+  <!-- Wings -->
+  <ellipse cx="35" cy="75" rx="12" ry="20" fill="#8B4513" opacity="0.8"/>
+  <ellipse cx="93" cy="75" rx="12" ry="20" fill="#8B4513" opacity="0.8"/>
+
+  <!-- Social media icons at bottom -->
+  <!-- LinkedIn icon -->
+  <circle cx="48" cy="110" r="10" fill="white" opacity="0.95"/>
+  <text x="48" y="110" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#0077b5" text-anchor="middle" dominant-baseline="middle">in</text>
+
+  <!-- Twitter/X icon -->
+  <circle cx="80" cy="110" r="10" fill="white" opacity="0.95"/>
+  <text x="80" y="110.5" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1da1f2" text-anchor="middle" dominant-baseline="middle">𝕏</text>
+</svg>
