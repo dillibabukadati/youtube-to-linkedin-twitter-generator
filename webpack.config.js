@@ -42,6 +42,7 @@ var options = {
     popup: path.join(__dirname, 'src', 'pages', 'Popup', 'index.jsx'),
     background: path.join(__dirname, 'src', 'pages', 'Background', 'index.js'),
     contentScript: path.join(__dirname, 'src', 'pages', 'Content', 'index.jsx'),
+    twitterContentScript: path.join(__dirname, 'src', 'pages', 'TwitterContent', 'index.jsx'),
   },
   output: {
     filename: '[name].bundle.js',

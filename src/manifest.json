@@ -10,6 +10,8 @@
     "https://youtu.be/*",
     "https://notegpt.io/*",
     "https://tools.originality.ai/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
     "http://localhost/*"
   ],
   "background": {
@@ -35,6 +37,16 @@
       ],
       "css": [
         "contentScript.css"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "twitterContentScript.bundle.js"
       ],
       "run_at": "document_end"
     }

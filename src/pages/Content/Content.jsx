@@ -8,6 +8,7 @@ import GearIcon from './GearIcon';
 const SocialPostGenerator = () => {
   const [platform, setPlatform] = useState('linkedin');
   const [output, setOutput] = useState('');
+  const [editableOutput, setEditableOutput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [videoInfo, setVideoInfo] = useState(null);
@@ -214,15 +215,20 @@ const SocialPostGenerator = () => {
 
           if (response?.success && response?.content) {
             setOutput(response.content);
+            setEditableOutput(response.content);
           } else {
-            setOutput('Error generating content. Please try again.');
+            const errorMsg = 'Error generating content. Please try again.';
+            setOutput(errorMsg);
+            setEditableOutput(errorMsg);
           }
           setIsLoading(false);
         }
       );
     } catch (error) {
       console.error('Generation error:', error);
-      setOutput('Error generating content. Please try again.');
+      const errorMsg = 'Error generating content. Please try again.';
+      setOutput(errorMsg);
+      setEditableOutput(errorMsg);
       setIsLoading(false);
     }
   };
@@ -296,16 +302,172 @@ This video offers valuable content that can benefit viewers looking to learn and
       autoGeneratePost(videoInfo.transcript, videoInfo.title);
     }
   };
+  
+  const handleEditableChange = (e) => {
+    // Get the plain text content from the contentEditable div
+    const textContent = e.target.innerText || e.target.textContent || '';
+    setEditableOutput(textContent);
+  };
 
   const handleCopy = async () => {
-    if (output) {
+    if (editableOutput) {
       try {
-        await navigator.clipboard.writeText(output);
+        await navigator.clipboard.writeText(editableOutput);
         setIsCopied(true);
         setTimeout(() => setIsCopied(false), 2000);
       } catch (error) {
         console.error('Failed to copy:', error);
       }
+    }
+  };
+
+  // Twitter character limit handling
+  const TWITTER_CHAR_LIMIT = 280;
+  
+  // Helper function to get actual character count (without formatting)
+  const getActualCharacterCount = (text) => {
+    // Remove markdown formatting and convert to plain text
+    const cleanText = text
+      .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold formatting
+      .replace(/\*(.*?)\*/g, '$1')     // Remove italic formatting
+      .replace(/\n/g, ' ')             // Convert newlines to spaces
+      .replace(/^- (.+)$/gm, '$1')     // Remove bullet points
+      .replace(/^(\d+)\. (.+)$/gm, '$2'); // Remove numbered lists
+    
+    // Create a temporary div to strip any remaining HTML and get pure text
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = cleanText;
+    const actualText = tempDiv.textContent || tempDiv.innerText || '';
+    
+    return actualText.trim().length;
+  };
+  
+  const truncateForTwitter = (text) => {
+    const actualLength = getActualCharacterCount(text);
+    if (actualLength <= TWITTER_CHAR_LIMIT) {
+      return text;
+    }
+    
+    // Smart truncation strategy:
+    // 1. Try to preserve hashtags at the end
+    // 2. Cut at sentence boundaries when possible
+    // 3. Add ellipsis
+    
+    const hashtagRegex = /#\w+/g;
+    const hashtags = text.match(hashtagRegex) || [];
+    const hashtagsText = hashtags.join(' ');
+    
+    // Reserve space for hashtags and ellipsis
+    const reservedSpace = hashtagsText.length + 3; // 3 for "..."
+    const availableSpace = TWITTER_CHAR_LIMIT - reservedSpace;
+    
+    if (availableSpace < 50) {
+      // If hashtags take too much space, just truncate normally
+      return text.substring(0, TWITTER_CHAR_LIMIT - 3) + '...';
+    }
+    
+    // Remove hashtags from original text for processing
+    let textWithoutHashtags = text.replace(hashtagRegex, '').trim();
+    
+    if (textWithoutHashtags.length <= availableSpace) {
+      return textWithoutHashtags + ' ' + hashtagsText;
+    }
+    
+    // Try to cut at sentence boundary
+    const sentences = textWithoutHashtags.split(/[.!?]\s+/);
+    let truncatedText = '';
+    
+    for (let sentence of sentences) {
+      if ((truncatedText + sentence + '. ').length <= availableSpace) {
+        truncatedText += sentence + '. ';
+      } else {
+        break;
+      }
+    }
+    
+    // If no complete sentences fit, cut at word boundary
+    if (truncatedText.length < 50) {
+      const words = textWithoutHashtags.split(' ');
+      truncatedText = '';
+      
+      for (let word of words) {
+        if ((truncatedText + word + ' ').length <= availableSpace) {
+          truncatedText += word + ' ';
+        } else {
+          break;
+        }
+      }
+    }
+    
+    truncatedText = truncatedText.trim();
+    
+    // Add ellipsis and hashtags
+    return truncatedText + '...' + (hashtagsText ? ' ' + hashtagsText : '');
+  };
+  
+  const createTwitterThread = (text) => {
+    const tweets = [];
+    const hashtagRegex = /#\w+/g;
+    const hashtags = text.match(hashtagRegex) || [];
+    const hashtagsText = hashtags.join(' ');
+    
+    // Remove hashtags from text for processing
+    let textWithoutHashtags = text.replace(hashtagRegex, '').trim();
+    
+    // Reserve space for thread numbering (e.g., "1/3 ") and hashtags on last tweet
+    const threadNumberSpace = 4; // "1/X "
+    const hashtagSpace = hashtagsText.length;
+    
+    let currentTweet = '';
+    const sentences = textWithoutHashtags.split(/[.!?]\s+/);
+    
+    for (let i = 0; i < sentences.length; i++) {
+      const sentence = sentences[i] + (i < sentences.length - 1 ? '. ' : '');
+      const isLastSentence = i === sentences.length - 1;
+      const spaceNeeded = threadNumberSpace + (isLastSentence ? hashtagSpace + 1 : 0);
+      
+      if ((currentTweet + sentence).length <= TWITTER_CHAR_LIMIT - spaceNeeded) {
+        currentTweet += sentence;
+      } else {
+        if (currentTweet.trim()) {
+          tweets.push(currentTweet.trim());
+        }
+        currentTweet = sentence;
+      }
+    }
+    
+    if (currentTweet.trim()) {
+      tweets.push(currentTweet.trim());
+    }
+    
+    // Add thread numbering and hashtags to last tweet
+    return tweets.map((tweet, index) => {
+      const threadNumber = `${index + 1}/${tweets.length} `;
+      const isLastTweet = index === tweets.length - 1;
+      return threadNumber + tweet + (isLastTweet && hashtagsText ? ' ' + hashtagsText : '');
+    });
+  };
+  
+  const handlePostOnTwitter = () => {
+    if (editableOutput) {
+      let contentToPost;
+      const actualCharCount = getActualCharacterCount(editableOutput);
+      
+      if (twitterStyle === 'thread' && actualCharCount > TWITTER_CHAR_LIMIT) {
+        // Create thread
+        const threadTweets = createTwitterThread(editableOutput);
+        contentToPost = threadTweets.join('\n\n--- THREAD BREAK ---\n\n');
+      } else {
+        // Single tweet with smart truncation
+        contentToPost = truncateForTwitter(editableOutput);
+      }
+      
+      // Encode the content for URL parameter
+      const encodedContent = encodeURIComponent(contentToPost);
+      const twitterUrl = `https://x.com/home?content=${encodedContent}&isThread=${twitterStyle === 'thread' && actualCharCount > TWITTER_CHAR_LIMIT}`;
+      
+      // Open Twitter in a new tab
+      window.open(twitterUrl, '_blank');
     }
   };
 
@@ -594,16 +756,41 @@ This video offers valuable content that can benefit viewers looking to learn and
 
             {output && !isLoading && (
               <div className="social-post-generator__result">
+                {platform === 'twitter' && (() => {
+                  const actualCharCount = getActualCharacterCount(editableOutput);
+                  return (
+                    <div className="social-post-generator__character-count">
+                      <span className={`social-post-generator__char-indicator ${
+                        actualCharCount > TWITTER_CHAR_LIMIT ? 'social-post-generator__char-indicator--over' : 
+                        actualCharCount > TWITTER_CHAR_LIMIT * 0.9 ? 'social-post-generator__char-indicator--warning' : ''
+                      }`}>
+                        {actualCharCount}/{TWITTER_CHAR_LIMIT} characters
+                      </span>
+                      {actualCharCount > TWITTER_CHAR_LIMIT && (
+                        <span className="social-post-generator__char-warning">
+                          {twitterStyle === 'thread' ? '📝 Will create thread' : '✂️ Will be truncated'}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
                 <div
-                  className="social-post-generator__output"
+                  className="social-post-generator__editable-output"
+                  contentEditable={true}
+                  onInput={handleEditableChange}
+                  onBlur={handleEditableChange}
+                  suppressContentEditableWarning={true}
                   dangerouslySetInnerHTML={{
-                    __html: output
-                      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                      .replace(/\*(.*?)\*/g, '<em>$1</em>')
-                      .replace(/\n/g, '<br>')
-                      .replace(/^- (.+)$/gm, '• $1')
-                      .replace(/^(\d+)\. (.+)$/gm, '$1. $2'),
+                    __html: editableOutput
+                      ? editableOutput
+                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                          .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                          .replace(/\n/g, '<br>')
+                          .replace(/^- (.+)$/gm, '• $1')
+                          .replace(/^(\d+)\. (.+)$/gm, '$1. $2')
+                      : '',
                   }}
+                  data-placeholder={!editableOutput ? "Generated content will appear here..." : ""}
                 />
                 <div className="social-post-generator__actions">
                   <button
@@ -613,9 +800,31 @@ This video offers valuable content that can benefit viewers looking to learn and
                         : ''
                     }`}
                     onClick={handleCopy}
+                    title={isCopied ? 'Copied!' : 'Copy to Clipboard'}
                   >
-                    {isCopied ? '✓ Copied!' : '📋 Copy to Clipboard'}
+                    {isCopied ? (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                    )}
                   </button>
+                  {platform === 'twitter' && (
+                    <button
+                      className="social-post-generator__twitter-button"
+                      onClick={handlePostOnTwitter}
+                      title="Post on Twitter"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+                      </svg>
+                      Post on Twitter
+                    </button>
+                  )}
                   <button
                     className="social-post-generator__regenerate-button"
                     onClick={handleRegenerate}
